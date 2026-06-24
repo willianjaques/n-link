@@ -23,6 +23,8 @@ enum SubCommand {
   Move(Move),
   Mkdir(Mkdir),
   Rmdir(Rmdir),
+  Rm(Rm),
+  Delete(Rm),
   Ls(Ls),
   /// View license information
   License,
@@ -97,6 +99,14 @@ struct Mkdir {
 #[derive(Clap, Debug)]
 struct Rmdir {
   /// Path to directory
+  #[clap(required = true)]
+  path: String,
+}
+
+/// Delete a file
+#[derive(Clap, Debug)]
+struct Rm {
+  /// Path to file
   #[clap(required = true)]
   path: String,
 }
@@ -358,6 +368,22 @@ pub fn run() -> bool {
           eprintln!("Couldn't find any device");
         }
       }
+      SubCommand::Rm(Rm { path }) | SubCommand::Delete(Rm { path }) => {
+        if let Some(handle) = get_dev() {
+          match handle.delete_file(&path) {
+            Ok(_) => {
+              println!("Remove {}: Ok", path);
+            }
+
+            Err(error) => {
+              eprintln!("Failed to delete file: {}", error);
+            }
+          }
+        } else {
+          eprintln!("Couldn't find any device");
+        }
+      }
+
       SubCommand::Ls(Ls { path }) => {
         if let Some(handle) = get_dev() {
           match handle.list_dir(&path) {
