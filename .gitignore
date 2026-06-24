@@ -23,3 +23,6 @@ pnpm-debug.log*
 *.sw?
 
 *.tns
+
+# Vue build output
+/desktop/dist/
